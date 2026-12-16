@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
+import { connectDB } from "./config/db.js";
 
 const app = express();
 
@@ -26,7 +27,18 @@ app.get("/", (req, res) => {
   });
 });
 
-// Server
-app.listen(PORT, () => {
-  console.log(`PizzaHub Server running on port ${PORT}`);
-});
+// Start server after database connection
+async function startServer() {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`PizzaHub Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start PizzaHub server:", error);
+    process.exit(1);
+  }
+}
+
+startServer();
